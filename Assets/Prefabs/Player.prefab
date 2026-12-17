@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 8422052268607490608}
   - component: {fileID: 2620191902700703230}
   - component: {fileID: 2154466812891889075}
+  - component: {fileID: 8992082544799644368}
   - component: {fileID: -2770286077072304915}
   m_Layer: 0
   m_Name: Player
@@ -86,6 +87,23 @@ MonoBehaviour:
   AutoObjectParentSync: 1
   SyncOwnerTransformWhenParented: 1
   AllowOwnerToParent: 0
+--- !u!114 &8992082544799644368
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1998402011973703267}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 32ac3e74042addf4a8e35f3ed8a94954, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerController
+  ShowTopMostFoldoutHeaderGroup: 1
+  _moveAction: {fileID: -2852859840887241373, guid: 46db589bfebdd6a45bc295e8762af070, type: 3}
+  _moveSpeed: 5
+  _myColor: {r: 0.4251958, g: 0.990566, b: 0.49635044, a: 0}
+  _renderer: {fileID: 3680260854570744290}
 --- !u!114 &-2770286077072304915
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -110,18 +128,18 @@ MonoBehaviour:
   RotationMaxInterpolationTime: 0.1
   ScaleLerpSmoothing: 1
   ScaleMaxInterpolationTime: 0.1
-  AuthorityMode: 0
+  AuthorityMode: 1
   TickSyncChildren: 0
   UseUnreliableDeltas: 0
   SyncPositionX: 1
   SyncPositionY: 1
   SyncPositionZ: 1
-  SyncRotAngleX: 1
+  SyncRotAngleX: 0
   SyncRotAngleY: 1
-  SyncRotAngleZ: 1
-  SyncScaleX: 1
-  SyncScaleY: 1
-  SyncScaleZ: 1
+  SyncRotAngleZ: 0
+  SyncScaleX: 0
+  SyncScaleY: 0
+  SyncScaleZ: 0
   PositionThreshold: 0.001
   RotAngleThreshold: 0.01
   ScaleThreshold: 0.01
