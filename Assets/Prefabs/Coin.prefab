@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 4230655032631015886}
   - component: {fileID: 7198324894491650940}
   - component: {fileID: 5938683822940489667}
+  - component: {fileID: 1515909237203056203}
   m_Layer: 0
   m_Name: Coin
   m_TagString: Untagged
@@ -74,8 +75,29 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Coin
   ShowTopMostFoldoutHeaderGroup: 1
-  _lifeTime: 3
+  _lifeTime: 5
   _rotateSpeed: 30
+--- !u!135 &1515909237203056203
+SphereCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3954389936281666321}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Radius: 0.4
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &7118674323516336074
 GameObject:
   m_ObjectHideFlags: 0
@@ -87,7 +109,6 @@ GameObject:
   - component: {fileID: 8897600254123751698}
   - component: {fileID: 1324250935620109892}
   - component: {fileID: 2146836714199089695}
-  - component: {fileID: 7751965713713338158}
   m_Layer: 0
   m_Name: Coin
   m_TagString: Untagged
@@ -167,26 +188,3 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!136 &7751965713713338158
-CapsuleCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7118674323516336074}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 2
-  m_Radius: 0.5000001
-  m_Height: 2
-  m_Direction: 1
-  m_Center: {x: 0.000000059604645, y: 0, z: -0.00000008940697}
