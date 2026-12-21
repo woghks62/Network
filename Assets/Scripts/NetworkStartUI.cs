@@ -58,6 +58,7 @@ public class NetworkStartUI : MonoBehaviour
         {
             await SignInAsync();
             string joinCode = await StartHostWithRelayAsync();
+            //_joinCodeText.text = $"join Code: {joinCode}";
             _joinCodeInput.text = $"join Code: {joinCode}";
             HideStartButton();
             Debug.Log($"NetworkStartUI : 호스트 시작, 조인코드 - [{joinCode}]");
@@ -93,6 +94,7 @@ public class NetworkStartUI : MonoBehaviour
         {
             await SignInAsync();
             await StartClientWithRelayAsync(joinCode);
+            //_joinCodeText.text = $"join Code: {joinCode}";
             _joinCodeInput.text = $"join Code: {joinCode}";
             HideStartButton();
         }
