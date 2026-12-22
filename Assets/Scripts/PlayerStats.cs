@@ -22,7 +22,7 @@ public class PlayerStats : NetworkBehaviour
     {
         InitStats();
         // Value 변화에 대한 기능 바인딩
-        BindHealthChanged();
+        BindStatChanged();
         // 초기화
         InitDisplay();
     }
@@ -30,7 +30,7 @@ public class PlayerStats : NetworkBehaviour
     public override void OnNetworkDespawn()
     {
         // 바인딩 풀기
-        UnBindHealthChanged();
+        UnBindStatChanged();
     }
 
     private void InitStats()
@@ -42,14 +42,14 @@ public class PlayerStats : NetworkBehaviour
     {
         if(!IsServer) return;
         _health.Value = _defaultHealth;
-        ShowHealth(_health.Value);
+        //ShowHealth(_health.Value);
     }
 
     public void TakeDamage(int damage)
     {
         if(!IsServer) return;
         _health.Value = Mathf.Clamp(_health.Value - damage, 0, _defaultHealth);
-        ShowHealth(_health.Value);
+        //ShowHealth(_health.Value);
         
         if(_health.Value > 0) return;
         OnDied?.Invoke();
@@ -62,19 +62,26 @@ public class PlayerStats : NetworkBehaviour
         _score.Value += amount;
     }
 
-    private void BindHealthChanged()
+    private void BindStatChanged()
     {
         _score.OnValueChanged += HandleScoreChanged;
+        _health.OnValueChanged += HandleHealthChanged;
     }
 
-    private void UnBindHealthChanged()
+    private void UnBindStatChanged()
     {
         _score.OnValueChanged -= HandleScoreChanged;
+        _health.OnValueChanged -= HandleHealthChanged;
     }
 
     private void HandleScoreChanged(int previous, int current)
     {
         ShowScore(current);
+    }
+
+    private void HandleHealthChanged(int previous, int current)
+    {
+        ShowHealth(current);
     }
 
     private void InitDisplay()
