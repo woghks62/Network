@@ -45,7 +45,7 @@ public class CoinSpanwer : NetworkBehaviour
         float half = _spawnAreaSize / 2;
         float x = Random.Range(-half, half);
         float z = Random.Range(-half, half);
-        Vector3 position = new Vector3(x, 0f, z);
+        Vector3 position = new Vector3(x, 0.5f, z);
 
         _coinPrefab.InstantiateAndSpawn(
             NetworkManager.Singleton,
