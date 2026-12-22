@@ -1,17 +1,26 @@
+using System;
 using TMPro;
 using Unity.Netcode;
 using UnityEngine;
 
 public class PlayerStats : NetworkBehaviour
 {
+    [SerializeField] private int _defaultHealth;
+    
     [SerializeField] private TextMeshProUGUI _scoreText;
+    [SerializeField] private TextMeshProUGUI _healthText;
     
     private NetworkVariable<int> _score = new(0);
+    private NetworkVariable<int> _health = new();
+
     
+    public event Action OnDied;
     public int Score => _score.Value;
+    public int Health => _health.Value;
 
     public override void OnNetworkSpawn()
     {
+        InitStats();
         // Value 변화에 대한 기능 바인딩
         BindHealthChanged();
         // 초기화
@@ -24,9 +33,26 @@ public class PlayerStats : NetworkBehaviour
         UnBindHealthChanged();
     }
 
+    private void InitStats()
+    {
+        ResetHealth();
+    }
+
+    public void ResetHealth()
+    {
+        if(!IsServer) return;
+        _health.Value = _defaultHealth;
+        ShowHealth(_health.Value);
+    }
+
     public void TakeDamage(int damage)
     {
-        Debug.Log($"{OwnerClientId} : TakeDamage {damage}");
+        if(!IsServer) return;
+        _health.Value = Mathf.Clamp(_health.Value - damage, 0, _defaultHealth);
+        ShowHealth(_health.Value);
+        
+        if(_health.Value > 0) return;
+        OnDied?.Invoke();
     }
 
     public void AddScore(int amount)
@@ -54,10 +80,16 @@ public class PlayerStats : NetworkBehaviour
     private void InitDisplay()
     {
         ShowScore(Score);    
+        ShowHealth(Health);
     }
     
     private void ShowScore(int score)
     {
         _scoreText.text = $"Score: {score}";
+    }
+
+    private void ShowHealth(int health)
+    {
+        _healthText.text = $"Health: {health}";
     }
 }

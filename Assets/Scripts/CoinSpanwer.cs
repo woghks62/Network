@@ -2,7 +2,7 @@ using System.Collections;
 using Unity.Netcode;
 using UnityEngine;
 
-public class CoinSpanwer : MonoBehaviour
+public class CoinSpanwer : NetworkBehaviour
 {
     [SerializeField] private float _spawnAreaSize;
     [SerializeField] private Vector3 _gizmoOffset;
@@ -11,32 +11,24 @@ public class CoinSpanwer : MonoBehaviour
     
     private Coroutine _spawnCoroutine;
 
-    private void Start() => BindNetworkEvets();
-    private void OnDestroy() => UnbindNetworkEvets();
+    public override void OnNetworkSpawn() => StartSpawning();
+    public override void OnNetworkDespawn() => StopSpawning();
 
-    private void BindNetworkEvets()
+    private void StartSpawning()
     {
-        NetworkManager.Singleton.OnServerStarted += HandleServerStarted;
-        NetworkManager.Singleton.OnServerStopped += HandleServerStopped;
-    }
-
-    private void UnbindNetworkEvets()
-    {
-        if (NetworkManager.Singleton == null) return;
-        NetworkManager.Singleton.OnServerStarted -= HandleServerStarted;
-        NetworkManager.Singleton.OnServerStopped -= HandleServerStopped;
-    }
-
-    private void HandleServerStarted()
-    {
+        if(!IsServer) return;
         // 코루틴 시작 -> _spawnInterval 주기마다 Spawn
+        if (_spawnCoroutine != null) return;
         StartCoroutine(SpawnCoinRoutine());
     }
 
-    private void HandleServerStopped(bool wasHost)
+    private void StopSpawning()
     {
         // 코루틴 정지
+        if(!IsServer) return;
+        if(_spawnCoroutine == null) return;
         StopCoroutine(SpawnCoinRoutine());
+        _spawnCoroutine = null;
     }
 
     private IEnumerator SpawnCoinRoutine()
@@ -52,10 +44,19 @@ public class CoinSpanwer : MonoBehaviour
     {
         float half = _spawnAreaSize / 2;
         float x = Random.Range(-half, half);
-        float y = Random.Range(-half, half);
-        
-        NetworkObject coin = Instantiate(_coinPrefab, new Vector3(x, 0.5f, y), Quaternion.identity);
-        coin.Spawn();
+        float z = Random.Range(-half, half);
+        Vector3 position = new Vector3(x, 0f, z);
+
+        _coinPrefab.InstantiateAndSpawn(
+            NetworkManager.Singleton,
+            NetworkManager.ServerClientId,
+            // 다시 로비로 넘어갈때 코인이 살아 있을 이유가 없으니 true
+            true,
+            false,
+            false,
+            position,
+            Quaternion.identity
+            );
     }
     
     private void OnDrawGizmos()
@@ -66,4 +67,34 @@ public class CoinSpanwer : MonoBehaviour
     }
 
     
+    /*
+    // 현재 게임 씬에 들어와도 서버는 이미 Lobby에서 시작되었기 때문에 호출이 안된
+    private void Start() => BindNetworkEvets();
+    private void OnDestroy() => UnbindNetworkEvets();
+
+    private void BindNetworkEvets()
+    {
+        NetworkManager.Singleton.OnServerStarted += HandleServerStarted;
+        NetworkManager.Singleton.OnServerStopped += HandleServerStopped;
+    }
+
+    private void UnbindNetworkEvets()
+    {
+        if (NetworkManager.Singleton == null) return;
+        NetworkManager.Singleton.OnServerStarted -= HandleServerStarted;
+        NetworkManager.Singleton.OnServerStopped -= HandleServerStopped;
+    }
+    
+    private void HandleServerStarted()
+    {
+        // 코루틴 시작 -> _spawnInterval 주기마다 Spawn
+        StartCoroutine(SpawnCoinRoutine());
+    }
+
+    private void HandleServerStopped(bool wasHost)
+    {
+        // 코루틴 정지
+        StopCoroutine(SpawnCoinRoutine());
+    }
+    */
 }
