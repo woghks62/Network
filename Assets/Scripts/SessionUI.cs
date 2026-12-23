@@ -29,6 +29,7 @@ public class SessionUI : MonoBehaviour
     private void Awake() => CacheComponents();
     private void OnEnable() => BindButtonEvents();
     private void Start() => BindNetworkEvents();
+    //private void Update() => AutoRefresh();
     private void OnDisable() => UnbindButtonEvents();
     private void OnDestroy() => UnbindNetworkEvents();
     
@@ -98,6 +99,9 @@ public class SessionUI : MonoBehaviour
         {
             await SignInAsync();
             IList<ISessionInfo> sessions = await QuerySessionAsync();
+            Debug.Log($"SessionUI 방 목록 - {sessions.Count}개");
+            // sessions.Count 만큼 버튼 활성화. 정보 바꿔주기
+            ShowSessionList(sessions);
         }
         catch (ServicesInitializationException e)
         {
@@ -114,6 +118,32 @@ public class SessionUI : MonoBehaviour
         
         SetButtonsInteractable(true);
     }
+
+    
+    private async void AutoRefresh()
+    {
+        try
+        {
+            await SignInAsync();
+            IList<ISessionInfo> sessions = await QuerySessionAsync();
+            Debug.Log($"SessionUI 방 목록 - {sessions.Count}개");
+            // sessions.Count 만큼 버튼 활성화. 정보 바꿔주기
+            ShowSessionList(sessions);
+        }
+        catch (ServicesInitializationException e)
+        {
+            Debug.LogError($"SessionUI : 서비스 초기화 실패 - {e.Message}");
+        }
+        catch (SessionException e)
+        {
+            Debug.LogError($"SessionUI : 방 목록 조회 실패 - {e.Error} / {e.Message}");
+        }
+        catch (RequestFailedException e)
+        {
+            Debug.LogError($"SessionUI : 로그인 실패 - {e.Message}");
+        }
+    }
+    
 
     private async void OnJoinButtonClicked()
     {
@@ -151,7 +181,7 @@ public class SessionUI : MonoBehaviour
         options.Name = roomName;
         options.MaxPlayers = _maxPlayerCount;
         
-        IHostSession session = await MultiplayerService.Instance.CreateSessionAsync(options);
+        IHostSession session = await MultiplayerService.Instance.CreateSessionAsync(options.WithRelayNetwork());
         return session;
     }
 
@@ -188,6 +218,50 @@ public class SessionUI : MonoBehaviour
         return false;
     }
 
+    private void ShowSessionList(IList<ISessionInfo> sessions)
+    {
+        for (int i = 0; i < _sessionButtons.Length; i++)
+        {
+            bool hasSession = i < sessions.Count;
+            _sessionButtons[i].gameObject.SetActive(hasSession);
+            if(!hasSession) continue;
+            
+            // 정보 넣어주기
+            SetSessionButton(i, sessions[i]);
+        }
+    }
+
+    private void SetSessionButton(int index, ISessionInfo info)
+    {
+        int playerCount = info.MaxPlayers - info.AvailableSlots;
+        _sessionButtonTexts[index].text = $"{info.Name} - ({playerCount}/{info.MaxPlayers})";
+
+        string sessionId = info.Id;
+        _sessionButtons[index].onClick.RemoveAllListeners();
+        _sessionButtons[index].onClick.AddListener(() => OnSessionButtonCliked(sessionId));
+
+        // _sessionButtons[index].onClick.AddListener(OnSessionButtonCliked(sessionId));
+        // 지금 매개변수로 안들어가니
+        // 1. sessionId를 필드 변수에 두고 등록하는 함수의 매개변수를 없애기
+        // 2. 람다식
+    }
+
+    private async void OnSessionButtonCliked(string sessionId)
+    {
+        SetButtonsInteractable(false);
+        try
+        {
+            _session = await MultiplayerService.Instance.JoinSessionByIdAsync(sessionId);
+            ShowRoomCode();
+            HideSessionPanel();
+        }
+        catch (SessionException e)
+        {
+            Debug.Log($"SessionUI : 방 참가 실패 - {e.Error} / {e.Message}");
+            SetButtonsInteractable(true);
+        }
+    }
+    
     private async Task SignInAsync()
     {
         if (UnityServices.State != ServicesInitializationState.Initialized)
