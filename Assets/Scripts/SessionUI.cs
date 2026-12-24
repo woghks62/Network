@@ -13,24 +13,35 @@ public class SessionUI : MonoBehaviour
     [SerializeField] private int _maxPlayerCount;
     [SerializeField] private int _listSize;
 
+    [SerializeField] private RoomPanel _roomPanel;
     [SerializeField] private GameObject _sessionPanel;
     [SerializeField] private TMP_InputField _roomNameInput;
     [SerializeField] private TMP_InputField _joinCodeInput;
     [SerializeField] private Button _createButton;
     [SerializeField] private Button _refreshButton;
     [SerializeField] private Button _joinButton;
-    [SerializeField] private TextMeshProUGUI _roomCodeText;
-
+    
     [SerializeField] private Button[] _sessionButtons;
     
     private TextMeshProUGUI[] _sessionButtonTexts;
     private ISession _session;
 
+    // 더 이상 사용하지 않음
+    //[SerializeField] private TextMeshProUGUI _roomCodeText;
+    
     private void Awake() => CacheComponents();
-    private void OnEnable() => BindButtonEvents();
+    private void OnEnable()
+    {
+        BindButtonEvents();
+        BindRoomPanelEvents();
+    }
     private void Start() => BindNetworkEvents();
     //private void Update() => AutoRefresh();
-    private void OnDisable() => UnbindButtonEvents();
+    private void OnDisable()
+    {
+        UnbindButtonEvents();
+        UnbindRoomPanelEvents();
+    }
     private void OnDestroy() => UnbindNetworkEvents();
     
     private void BindButtonEvents()
@@ -47,6 +58,16 @@ public class SessionUI : MonoBehaviour
         _joinButton.onClick.RemoveListener(OnJoinButtonClicked);
     }
 
+    private void BindRoomPanelEvents()
+    {
+        _roomPanel.OnLeft += HandleRoomLeft;
+    }
+
+    private void UnbindRoomPanelEvents()
+    {
+        _roomPanel.OnLeft -= HandleRoomLeft;
+    }
+    
     private void BindNetworkEvents()
     {
         NetworkManager.Singleton.OnConnectionEvent += HandleConnectionEvent;
@@ -71,7 +92,7 @@ public class SessionUI : MonoBehaviour
             // SessionUI 비활성화.
             HideSessionPanel();
             // 룸 코드 보이기.
-            ShowRoomCode();
+            ShowRoomPanel();
 
         }
         catch (ServicesInitializationException e)    // 유니티 서비스
@@ -155,7 +176,7 @@ public class SessionUI : MonoBehaviour
             await SignInAsync();
             // 조인 시도
             _session = await MultiplayerService.Instance.JoinSessionByCodeAsync(roomCode);
-            ShowRoomCode();
+            ShowRoomPanel();
             HideSessionPanel();
         }
         catch (ServicesInitializationException e)
@@ -189,6 +210,10 @@ public class SessionUI : MonoBehaviour
     {
         QuerySessionsOptions options = new();
         options.Count = _listSize;
+        // 옵션에 기준을 추가한다
+        // FilterField의 IsLocked가 "false"랑 Equal(같으면)
+        FilterOption filter = new(FilterField.IsLocked, "false", FilterOperation.Equal);
+        options.FilterOptions.Add(filter);
 
         QuerySessionsResults results = await MultiplayerService.Instance.QuerySessionsAsync(options);
         return results.Sessions;
@@ -238,6 +263,7 @@ public class SessionUI : MonoBehaviour
 
         string sessionId = info.Id;
         _sessionButtons[index].onClick.RemoveAllListeners();
+        // 이벤트 구독을 어디서 해제하고 다시 등록할지 내가 직접 해봐야함
         _sessionButtons[index].onClick.AddListener(() => OnSessionButtonCliked(sessionId));
 
         // _sessionButtons[index].onClick.AddListener(OnSessionButtonCliked(sessionId));
@@ -248,11 +274,13 @@ public class SessionUI : MonoBehaviour
 
     private async void OnSessionButtonCliked(string sessionId)
     {
+        // 지금 이 상황에서 문제점 나중에 다시 로비로 갔을때 버튼 상호작용이 안될수도 있다
+        // 그래서 일단 HideSessionPanel에서 다시 true로 변경하고 비활성화로 변경
         SetButtonsInteractable(false);
         try
         {
             _session = await MultiplayerService.Instance.JoinSessionByIdAsync(sessionId);
-            ShowRoomCode();
+            ShowRoomPanel();
             HideSessionPanel();
         }
         catch (SessionException e)
@@ -300,11 +328,19 @@ public class SessionUI : MonoBehaviour
 
     private void HideSessionPanel()
     {
+        SetButtonsInteractable(true);
         _sessionPanel.SetActive(false);
     }
 
-    private void ShowRoomCode()
+    private void ShowRoomPanel()
     {
-        _roomCodeText.text = $"Room Code : {_session.Code}";
+        //_roomCodeText.text = $"Room Code : {_session.Code}";
+        _roomPanel.Open(_session);   
+    }
+
+    private void HandleRoomLeft()
+    {
+        _session = null;
+        _sessionPanel.SetActive(true);
     }
 }
