@@ -6,9 +6,11 @@ using TMPro;
 using Unity.Services.Multiplayer;
 using UnityEngine;
 using UnityEngine.UI;
+using Firebase.Auth;
 
 public class RoomPanel : MonoBehaviour
 {
+    [SerializeField] private string _nameKey = "name";
     [SerializeField] private string _readyKey = "ready";
     [SerializeField] private string _readyTrue = "true";
     [SerializeField] private string _readyFalse = "false";
@@ -32,7 +34,6 @@ public class RoomPanel : MonoBehaviour
     private ISession _session;
     private bool _isSaving;
     private bool _isStarting;
-
     public event Action OnLeft;
 
     private void OnEnable() => BindButtonEvents();
@@ -47,6 +48,7 @@ public class RoomPanel : MonoBehaviour
         _roomPanel.SetActive(true);
         BindSessionEvents();
         ShowRoom();
+        SaveMyName();
     }
 
     private void BindButtonEvents()
@@ -229,7 +231,7 @@ public class RoomPanel : MonoBehaviour
     private void SetPlayerRow(int index, IReadOnlyPlayer player)
     {
         string host = player.Id == _session.Host ? "(Host)" : "";
-        _playerIdTexts[index].text = $"{player.Id.Substring(0,_idLength)}{host}";
+        _playerIdTexts[index].text = $"{ResolvePlayerName(player)}{host}";
         // _redayTexts[index].text = // 레디 상태인가?에 따라서 다른 텍스트 표기
         _redayTexts[index].text = IsReady(player) ? "Ready" : "Not Ready";
         
@@ -264,4 +266,61 @@ public class RoomPanel : MonoBehaviour
         
         return true;
     }
+
+    private async void SaveMyName()
+    {
+        _isSaving = true;
+        ShowRoom();
+
+        try
+        {
+            PlayerProperty property = new(ResolveMyName(), VisibilityPropertyOptions.Member);
+            _session.CurrentPlayer.SetProperty(_nameKey, property);
+            await _session.SaveCurrentPlayerDataAsync();
+            Debug.Log($"RoomPanel : 이름 저장 - {property.Value}");
+        }
+        catch(SessionException e)
+        {
+            Debug.LogError($"RoomPanel : 이름 저장 실패 - {e.Error} / {e.Message}");
+        }
+        
+        _isSaving = false;
+        if(_session != null) ShowRoom();
+    }
+
+    private string ResolveMyName()
+    {
+        FirebaseUser user = FirebaseAuth.DefaultInstance.CurrentUser;
+        return user == null ? "" : user.DisplayName;
+    }
+
+    private string ResolvePlayerName(IReadOnlyPlayer player)
+    {
+        string shortId = player.Id.Substring(0,_idLength);
+
+        if (!player.Properties.TryGetValue(_nameKey, out PlayerProperty property))
+        {
+            return shortId;
+        }
+        
+        return string.IsNullOrEmpty(property.Value) ? shortId : property.Value;
+    }
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
