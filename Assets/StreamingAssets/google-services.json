@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "918355693992",
+    "project_id": "mp15-networkstudy",
+    "storage_bucket": "mp15-networkstudy.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:918355693992:android:c998a8ad6a3c158bef0d9d",
+        "android_client_info": {
+          "package_name": "com.woghksgames.mpnetworkstudy"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAozswOuwDMXQwBAnCOOfYl7vkidwdrLws"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
